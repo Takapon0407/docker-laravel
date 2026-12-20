@@ -3,7 +3,11 @@
 # ローカル開発では docker-compose.override.yml でコードをマウントして上書きする
 
 # PHP-FPM（Laravel）
-FROM php:8.5-fpm AS app
+FROM php:8.6-fpm AS app
+# 公式イメージは 8.6 から mbstring を含めなくなった（docker-library/php#1654）ので、ここで入れる
+# 正規表現の関数（mb_ereg など）は使わないため、oniguruma なしで作る
+RUN docker-php-ext-configure mbstring --disable-mbregex \
+    && docker-php-ext-install -j"$(nproc)" mbstring
 COPY ./docker/php/php.ini /usr/local/etc/php/
 # composer install / npm run build は GitHub Actions 側で実施済みのため、イメージには composer 等を入れない
 COPY ./laravel /var/www/laravel

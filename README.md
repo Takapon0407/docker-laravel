@@ -28,7 +28,7 @@ $ docker compose exec -w /var/www/laravel app composer install
 
 上記でコンテナを立ち上げた後、`http://localhost/`へアクセス
 
-composer は手元の PHP ではなく app コンテナ（本番と同じ PHP 8.5）で動かす。ローカルの app コンテナは Dockerfile の `dev` ターゲット（本番の `app` に composer を足したもの）で作られる。
+composer は手元の PHP ではなく app コンテナ（本番と同じ PHP 8.6）で動かす。ローカルの app コンテナは Dockerfile の `dev` ターゲット（本番の `app` に composer を足したもの）で作られる。
 
 ローカルでは `docker-compose.override.yml` が自動で読み込まれ、コード（`laravel/`）と nginx の設定をコンテナにマウントするため、編集はすぐ反映される。
 本番は `docker-compose.yml` だけを使い、コードを含むイメージでコンテナごと入れ替える（下記「デプロイ」）。
