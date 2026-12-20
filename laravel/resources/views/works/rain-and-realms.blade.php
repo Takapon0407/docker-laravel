@@ -41,6 +41,14 @@
             </button>
         </div>
         <p class="works-help mt-2 mb-0">押すと YouTube のプレーヤーを読み込みます（YouTube に接続します）。</p>
+        @if ($album['videos'] !== [])
+            <h3 class="album-links-heading">ほかの長さ・音の版</h3>
+            <ul class="works-links">
+                @foreach ($album['videos'] as $video)
+                    <li><a class="btn btn-sm btn-outline-dark" href="{{ $video['url'] }}" target="_blank" rel="noopener noreferrer">{{ $video['label'] }}</a></li>
+                @endforeach
+            </ul>
+        @endif
     </section>
 
     <section class="works-section" aria-labelledby="album-player-heading">
@@ -162,11 +170,27 @@
 
     <section class="works-section" id="album-links">
         <h2 class="works-heading font-heading">リンク</h2>
-        <ul class="works-links">
-            @foreach ($album['links'] as $link)
-                <li><a class="btn btn-outline-dark" href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer">{{ $link['label'] }}</a></li>
+        <div class="album-platforms">
+            @foreach ($album['links'] as $platform)
+                <section class="album-platform" aria-labelledby="album-platform-{{ $loop->index }}">
+                    <h3 class="album-platform-heading" id="album-platform-{{ $loop->index }}">{{ $platform['heading'] }}</h3>
+                    <dl class="album-platform-rows">
+                        @foreach ($platform['rows'] as $row)
+                            <div class="album-platform-row">
+                                <dt>{{ $row['label'] }}</dt>
+                                <dd>
+                                    <ul class="works-links">
+                                        @foreach ($row['items'] as $link)
+                                            <li><a class="btn btn-sm btn-outline-dark" href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer">{{ $link['label'] }}</a></li>
+                                        @endforeach
+                                    </ul>
+                                </dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
             @endforeach
-        </ul>
+        </div>
     </section>
 </div>
 

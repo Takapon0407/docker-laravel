@@ -96,6 +96,14 @@ class WorksPageTest extends TestCase
         // 再生できなかったときに、ほかで聴ける場所を案内する
         $response->assertSee('id="album-unavailable"', false);
         $response->assertSee('id="album-links"', false);
+        // 1 時間版のほかの動画 4 本と、ストアごとのアルバム・ショートへのリンク
+        foreach (['ErEeDqq0czg', 'DNMAN8mN498', 'dnhyEJ4Rt7A', '6kNKCHLJUbE'] as $videoId) {
+            $response->assertSee('href="https://youtu.be/'.$videoId.'"', false);
+        }
+        $response->assertSee('href="https://open.spotify.com/album/6QFCTyCxNL4AasMGvOm7Jw"', false);
+        $response->assertSee('href="https://music.amazon.co.jp/albums/B0HQZN8GDV"', false);
+        $response->assertSee('href="https://www.youtube.com/@RainRealmsBGM/shorts"', false);
+        $response->assertSee('自分で録った本物の雨の音');
         // 前のアルバムがない 1 作目には「進化」の欄を出さない
         $response->assertDontSee('id="album-highlights-heading"', false);
     }
@@ -152,8 +160,9 @@ class WorksPageTest extends TestCase
 
         $content = (string) $response->getContent();
         preg_match_all('/<a [^>]*href="https:\/\/[^"]*"[^>]*>/', $content, $matches);
-        $external = array_filter($matches[0], fn (string $tag): bool => str_contains($tag, 'distrokid.com') || str_contains($tag, 'youtu'));
-        $this->assertNotEmpty($external);
+        $external = array_filter($matches[0], fn (string $tag): bool => ! str_contains($tag, 'href="'.url('/')));
+        // 動画 5 本・ショート・チャンネル・ストア 4 つ
+        $this->assertGreaterThanOrEqual(12, count($external));
         foreach ($external as $tag) {
             $this->assertStringContainsString('rel="noopener noreferrer"', $tag);
         }

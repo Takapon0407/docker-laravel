@@ -249,6 +249,69 @@ $album-night: #1d2836;
     }
 }
 
+// リンクの小見出し（動画のほかの版・音楽配信・YouTube）
+.album-links-heading {
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: #444;
+    margin: 1.25rem 0 0.5rem;
+}
+
+.works-heading + .album-links-heading {
+    margin-top: 0;
+}
+
+// リンクの欄：サービスごとの枠の中を、行（本編・ショートなど）ごとに分ける
+.album-platforms {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.album-platform {
+    border: 1px solid #e3e3e3;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem 1rem;
+}
+
+.album-platform-heading {
+    font-size: 1rem;
+    font-weight: bold;
+    color: $works-dark;
+    margin: 0 0 0.5rem;
+}
+
+.album-platform-rows {
+    margin: 0;
+}
+
+.album-platform-row {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    padding: 0.5rem 0;
+
+    + .album-platform-row {
+        border-top: 1px dashed #e3e3e3;
+    }
+
+    dt {
+        font-size: 0.85rem;
+        font-weight: normal;
+        color: #666;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .album-platform-row {
+        grid-template-columns: 1fr;
+    }
+}
+
 // アルバムの上の帯：ジャケットとアルバム名
 .album-hero {
     display: grid;

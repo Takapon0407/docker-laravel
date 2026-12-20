@@ -30,18 +30,48 @@ return [
             'steps' => [
                 ['title' => '企画', 'text' => 'テーマ（雨の古民家 × ケルト音楽）、曲順、英語と古語調の日本語の曲名を決めます。'],
                 ['title' => '音楽', 'text' => 'Suno で生成した候補から 19 曲を選び、音量（ラウドネス）をそろえて、曲の間を 3 秒のクロスフェードでつなぎます。'],
+                ['title' => '雨音', 'text' => '雨音は、自分で録った本物の雨の音です。音楽に重ねた版と、雨音だけの版も作りました。'],
                 ['title' => '映像', 'text' => 'Adobe Firefly で作った基準の画像 1 枚から、Google Flow で「最初と最後が同じポーズ」の 8 秒のクリップを十数本（基本のループと、出来事ごとのクリップ）作ります。'],
                 ['title' => '後処理（Python・OpenCV・ffmpeg）', 'text' => 'AI の映像に出る 0.5〜2 ピクセルのブレを位相相関で打ち消し、家の中は静止画で固定したまま雨粒だけを通して合成します。止まって見えてしまう雨には、3 層の雨のレイヤーを重ねます。'],
                 ['title' => '動画の組み立て', 'text' => '基本のループの間に、出来事を 5〜10 分おきに不規則に挟むルール（同じ出来事を続けない、など）を作り、1〜3 時間の動画を自動で組み立てます。'],
                 ['title' => '書き出しの自動化', 'text' => 'アルバムごとの設定ファイル 1 つから、音源のミックス・チャプター・説明文・サムネイル・ジャケット・動画までをまとめて書き出します。'],
-                ['title' => '公開', 'text' => 'YouTube（AI を使っていることを申告）と、DistroKid を通じて Spotify・Apple Music など 20 以上のサービスで配信しています。'],
+                ['title' => '公開', 'text' => 'YouTube（AI を使っていることを申告）と、DistroKid を通じて Spotify・Apple Music など 20 以上のサービスで配信しています。Spotify では全 19 曲に、ループ映像から作った約 7 秒の縦型の映像（Spotify Canvas）を付けました。'],
             ],
-            // 外部へのリンク（上から順に並べる）。3 時間版・ショートは公開されたら足す
+            // 埋め込みの 1 時間版のほかに公開している動画（動画の欄の下に並べる）
+            'videos' => [
+                ['label' => '3 時間版', 'url' => 'https://youtu.be/ErEeDqq0czg'],
+                ['label' => '1 時間版（雨音つき）', 'url' => 'https://youtu.be/DNMAN8mN498'],
+                ['label' => '3 時間版（雨音つき）', 'url' => 'https://youtu.be/dnhyEJ4Rt7A'],
+                ['label' => '3 時間版（雨音だけ）', 'url' => 'https://youtu.be/6kNKCHLJUbE'],
+            ],
+            // 外部へのリンク。サービスごとの枠（heading）の中を、行（label）ごとに分けて並べる。ストアの URL は Rain & Realms 側の記録と、実際に開いて確かめたもの
             'links' => [
-                ['label' => 'YouTube（1 時間版）', 'url' => 'https://youtu.be/s1191DgMU5U'],
-                ['label' => 'Spotify・Apple Music など', 'url' => 'https://distrokid.com/hyperfollow/rainandrealms/rainy-day-in-an-old-japanese-house'],
-                ['label' => 'Amazon Music', 'url' => 'https://music.amazon.co.jp/albums/B0HQZN8GDV'],
-                ['label' => 'YouTube チャンネル', 'url' => 'https://www.youtube.com/@RainRealmsBGM'],
+                ['heading' => 'YouTube', 'rows' => [
+                    ['label' => '本編', 'items' => [
+                        ['label' => '1 時間版', 'url' => 'https://youtu.be/s1191DgMU5U'],
+                        ['label' => '3 時間版', 'url' => 'https://youtu.be/ErEeDqq0czg'],
+                        ['label' => '1 時間版（雨音つき）', 'url' => 'https://youtu.be/DNMAN8mN498'],
+                        ['label' => '3 時間版（雨音つき）', 'url' => 'https://youtu.be/dnhyEJ4Rt7A'],
+                        ['label' => '3 時間版（雨音だけ）', 'url' => 'https://youtu.be/6kNKCHLJUbE'],
+                    ]],
+                    ['label' => 'ショート', 'items' => [
+                        ['label' => '予定のない雨の日', 'url' => 'https://youtube.com/shorts/HRkQMuliteo'],
+                        ['label' => 'ショートの一覧', 'url' => 'https://www.youtube.com/@RainRealmsBGM/shorts'],
+                    ]],
+                    ['label' => 'チャンネル', 'items' => [
+                        ['label' => 'Rain & Realms', 'url' => 'https://www.youtube.com/@RainRealmsBGM'],
+                    ]],
+                ]],
+                ['heading' => '音楽配信サービス', 'rows' => [
+                    ['label' => 'アルバム', 'items' => [
+                        ['label' => 'Spotify', 'url' => 'https://open.spotify.com/album/6QFCTyCxNL4AasMGvOm7Jw'],
+                        ['label' => 'Apple Music', 'url' => 'https://music.apple.com/jp/album/rainy-day-in-an-old-japanese-house/6832467320'],
+                        ['label' => 'Amazon Music', 'url' => 'https://music.amazon.co.jp/albums/B0HQZN8GDV'],
+                    ]],
+                    ['label' => 'まとめ', 'items' => [
+                        ['label' => 'そのほかのサービス（DistroKid）', 'url' => 'https://distrokid.com/hyperfollow/rainandrealms/rainy-day-in-an-old-japanese-house'],
+                    ]],
+                ]],
             ],
             // 音源の場所（config('works.media_url') からの相対パス）。再生用の file と同じ名前の .mp3・.wav も置く。
             // ブラウザに長くキャッシュさせるため、中身を差し替えるときはファイル名かフォルダを変える
@@ -107,12 +137,26 @@ return [
                 ['title' => 'タイトルとサムネイル', 'text' => '視聴者の約 9 割が日本からだったので、タイトルとサムネイルを日本語が先に来る形に変えました。'],
                 ['title' => '公開', 'text' => 'YouTube と、DistroKid を通じて Spotify・Apple Music などで配信しています。ショート動画 12 本はまとめて予約投稿し、関連動画まで設定しました。'],
             ],
-            // 外部へのリンク（上から順に並べる）。3 時間版（https://youtu.be/POL1lad2CSc）は 2026-12-24 21:00 公開なので、公開されたら足す
+            // 3 時間版（https://youtu.be/POL1lad2CSc）は 2026-12-24 21:00 公開なので、公開されたら videos に足す
+            'videos' => [],
+            // ストアに反映されたら（DistroKid の申請は 2026-12-20）、Spotify・Apple Music・Amazon Music のアルバムの URL に替える。ショートも公開されたら足す
             'links' => [
-                ['label' => 'YouTube（1 時間版）', 'url' => 'https://youtu.be/Y86WYj-Kcbs'],
-                ['label' => 'Spotify・Apple Music など', 'url' => 'https://distrokid.com/hyperfollow/rainandrealms/snowy-night-in-an-old-japanese-house'],
-                ['label' => 'Apple Music（アーティスト）', 'url' => 'https://music.apple.com/jp/artist/rain-realms/6832467321'],
-                ['label' => 'YouTube チャンネル', 'url' => 'https://www.youtube.com/@RainRealmsBGM'],
+                ['heading' => 'YouTube', 'rows' => [
+                    ['label' => '本編', 'items' => [
+                        ['label' => '1 時間版', 'url' => 'https://youtu.be/Y86WYj-Kcbs'],
+                    ]],
+                    ['label' => 'チャンネル', 'items' => [
+                        ['label' => 'Rain & Realms', 'url' => 'https://www.youtube.com/@RainRealmsBGM'],
+                    ]],
+                ]],
+                ['heading' => '音楽配信サービス', 'rows' => [
+                    ['label' => 'アーティスト', 'items' => [
+                        ['label' => 'Apple Music', 'url' => 'https://music.apple.com/jp/artist/rain-realms/6832467321'],
+                    ]],
+                    ['label' => 'まとめ', 'items' => [
+                        ['label' => 'Spotify・Apple Music など（DistroKid）', 'url' => 'https://distrokid.com/hyperfollow/rainandrealms/snowy-night-in-an-old-japanese-house'],
+                    ]],
+                ]],
             ],
             'media_path' => 'rain-and-realms/kominka-snow',
             'tracks' => [
