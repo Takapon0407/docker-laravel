@@ -19,6 +19,8 @@ Route::view('/privacy', 'privacy')->name('privacy');
 Route::prefix('works')->name('works.')->group(function () {
     Route::get('/', [WorksController::class, 'index'])->name('index');
     Route::get('/rain-and-realms', [WorksController::class, 'rainAndRealms'])->name('rain-and-realms');
+    // 2 作目以降のアルバム（キーは config/rain-and-realms.php の albums）
+    Route::get('/rain-and-realms/{album}', [WorksController::class, 'rainAndRealms'])->where('album', '[a-z0-9-]+')->name('rain-and-realms.album');
 });
 
 Route::prefix('games')->name('games.')->group(function () {

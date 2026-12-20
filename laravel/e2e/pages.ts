@@ -11,6 +11,7 @@ export const PAGES: readonly SitePage[] = [
     withFooter("/"),
     withFooter("/works"),
     withFooter("/works/rain-and-realms"),
+    withFooter("/works/rain-and-realms/kominka-snow"),
     withFooter("/hobbies"),
     { path: "/games/tetris", footer: false },
     { path: "/games/puyo", footer: false },
