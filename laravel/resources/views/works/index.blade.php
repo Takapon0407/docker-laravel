@@ -10,7 +10,7 @@
     <ul class="works-list">
         @foreach ($works as $work)
             <li>
-                <a class="works-card" href="{{ route($work['route']) }}">
+                <a class="works-card" href="{{ route($work['route'], $work['route_params'] ?? []) }}">
                     <img class="works-card-image" src="{{ asset($work['image']) }}" alt="" width="640" height="640" loading="lazy">
                     <div class="works-card-body">
                         <h2 class="works-card-title font-heading">{{ $work['title'] }}</h2>

@@ -1,19 +1,19 @@
 @extends('layouts.common')
-{{-- 「&」を含むため HtmlString で渡す（文字列のままだと、ここでエスケープされ、レイアウトでもう一度エスケープされる） --}}
-@section('title', new \Illuminate\Support\HtmlString('Rain & Realms'))
-@section('description')雨の古民家で勉強する女の子の映像と、ケルト音楽の作業用 BGM「Rain & Realms」。AI で生成した曲と映像を選び、後処理・長時間の動画づくり・配信までを 1 人で仕組みにしました。アルバムの全 {{ count($tracks) }} 曲をこのページで聴けます。@endsection
+{{-- 「&」を含むため HtmlString で渡す（文字列のままだと、ここでエスケープされ、レイアウトでもう一度エスケープされる）。中身は設定の文章だけ --}}
+@section('title', new \Illuminate\Support\HtmlString($album['page_title']))
+@section('description', new \Illuminate\Support\HtmlString($album['description'].'アルバムの全 '.count($tracks).' 曲をこのページで聴けます。'))
 @section('og_image', asset($album['cover']))
 @push('head')
     @vite('resources/ts/laravel/works/album.ts')
 @endpush
 @section('content')
 
-{{-- 「作曲した」とは書かない（曲と映像は AI で生成し、担当したのは企画・選曲・後処理・配信と、それを回す仕組みづくり） --}}
+{{-- アルバムごとの文章は config/rain-and-realms.php。「作曲した」とは書かない（曲と映像は AI で生成し、担当したのは企画・選曲・後処理・配信と、それを回す仕組みづくり） --}}
 <div class="container works-container">
     <p class="works-breadcrumb"><a href="{{ route('works.index') }}">作品</a></p>
 
     <header class="album-hero">
-        <img class="album-cover" src="{{ asset($album['cover']) }}" alt="アルバムのジャケット：雨の古民家で勉強する女の子" width="640" height="640">
+        <img class="album-cover" src="{{ asset($album['cover']) }}" alt="{{ $album['cover_alt'] }}" width="640" height="640">
         <div class="album-hero-body">
             <p class="album-artist">{{ $album['artist'] }}</p>
             <h1 class="album-title">{{ $album['title'] }}</h1>
@@ -23,22 +23,17 @@
     </header>
 
     <section class="works-section">
-        <p>
-            雨の日の古民家で勉強する女の子と、ケルト音楽の作業用 BGM のチャンネルです。
-            映像はループしながら、ときどき背伸び・お茶・うたた寝などの「小さな出来事」が不規則に起こります。
-        </p>
-        <p class="mb-0">
-            曲と映像は AI（Suno・Google Flow など）で生成しています。
-            私が担当したのは、企画・選曲・映像の後処理・配信までのプロデュースと、それを 1 人で回すための仕組みづくりです。
-        </p>
+        @foreach ($album['intro'] as $paragraph)
+            <p @if ($loop->last) class="mb-0" @endif>{{ $paragraph }}</p>
+        @endforeach
     </section>
 
     <section class="works-section">
         <h2 class="works-heading font-heading">動画</h2>
         {{-- 押すまで YouTube には接続しない（押したら youtube-nocookie.com のプレーヤーに差し替える） --}}
-        <div class="video-embed" id="video-embed" data-youtube-id="{{ $youtubeId }}">
+        <div class="video-embed" id="video-embed" data-youtube-id="{{ $album['youtube_id'] }}">
             <button type="button" class="video-embed-button" id="video-embed-button">
-                <img src="{{ asset('images/works/rain-and-realms/youtube-1h.jpg') }}" alt="" width="960" height="540" loading="lazy">
+                <img src="{{ asset($album['youtube_thumbnail']) }}" alt="" width="960" height="540" loading="lazy">
                 <span class="video-embed-play" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="36" height="36"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
                 </span>
@@ -46,6 +41,14 @@
             </button>
         </div>
         <p class="works-help mt-2 mb-0">押すと YouTube のプレーヤーを読み込みます（YouTube に接続します）。</p>
+        @if ($album['videos'] !== [])
+            <h3 class="album-links-heading">ほかの長さ・音の版</h3>
+            <ul class="works-links">
+                @foreach ($album['videos'] as $video)
+                    <li><a class="btn btn-sm btn-outline-dark" href="{{ $video['url'] }}" target="_blank" rel="noopener noreferrer">{{ $video['label'] }}</a></li>
+                @endforeach
+            </ul>
+        @endif
     </section>
 
     <section class="works-section" aria-labelledby="album-player-heading">
@@ -112,46 +115,82 @@
 
     <section class="works-section">
         <h2 class="works-heading font-heading">作り方</h2>
-        <p>企画から配信までを 1 人で回せるよう、手作業を減らす仕組みを作りました。</p>
+        <p>{{ $album['steps_lead'] }}</p>
         <ol class="works-steps">
-            <li>
-                <h3 class="works-step-title">企画</h3>
-                <p>テーマ（雨の古民家 × ケルト音楽）、曲順、英語と古語調の日本語の曲名を決めます。</p>
-            </li>
-            <li>
-                <h3 class="works-step-title">音楽</h3>
-                <p>Suno で生成した候補から 19 曲を選び、音量（ラウドネス）をそろえて、曲の間を 3 秒のクロスフェードでつなぎます。</p>
-            </li>
-            <li>
-                <h3 class="works-step-title">映像</h3>
-                <p>Adobe Firefly で作った基準の画像 1 枚から、Google Flow で「最初と最後が同じポーズ」の 8 秒のクリップを十数本（基本のループと、出来事ごとのクリップ）作ります。</p>
-            </li>
-            <li>
-                <h3 class="works-step-title">後処理（Python・OpenCV・ffmpeg）</h3>
-                <p>AI の映像に出る 0.5〜2 ピクセルのブレを位相相関で打ち消し、家の中は静止画で固定したまま雨粒だけを通して合成します。止まって見えてしまう雨には、3 層の雨のレイヤーを重ねます。</p>
-            </li>
-            <li>
-                <h3 class="works-step-title">動画の組み立て</h3>
-                <p>基本のループの間に、出来事を 5〜10 分おきに不規則に挟むルール（同じ出来事を続けない、など）を作り、1〜3 時間の動画を自動で組み立てます。</p>
-            </li>
-            <li>
-                <h3 class="works-step-title">書き出しの自動化</h3>
-                <p>アルバムごとの設定ファイル 1 つから、音源のミックス・チャプター・説明文・サムネイル・ジャケット・動画までをまとめて書き出します。</p>
-            </li>
-            <li>
-                <h3 class="works-step-title">公開</h3>
-                <p>YouTube（AI を使っていることを申告）と、DistroKid を通じて Spotify・Apple Music など 20 以上のサービスで配信しています。</p>
-            </li>
+            @foreach ($album['steps'] as $step)
+                <li>
+                    <h3 class="works-step-title">{{ $step['title'] }}</h3>
+                    <p>{{ $step['text'] }}</p>
+                </li>
+            @endforeach
         </ol>
     </section>
 
+    @isset($album['highlights'])
+        <section class="works-section" aria-labelledby="album-highlights-heading">
+            <h2 class="works-heading font-heading" id="album-highlights-heading">{{ $album['highlights']['heading'] }}</h2>
+            <p>{{ $album['highlights']['lead'] }}</p>
+            <ul class="album-facts">
+                @foreach ($album['highlights']['facts'] as $fact)
+                    <li class="album-fact">
+                        <span class="album-fact-value">{{ $fact['value'] }}</span>
+                        <span class="album-fact-label">{{ $fact['label'] }}</span>
+                    </li>
+                @endforeach
+            </ul>
+            <ul class="album-highlights">
+                @foreach ($album['highlights']['items'] as $item)
+                    <li>
+                        <h3 class="works-step-title">{{ $item['title'] }}</h3>
+                        <p>{{ $item['text'] }}</p>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endisset
+
+    @if ($others !== [])
+        <section class="works-section">
+            <h2 class="works-heading font-heading">ほかのアルバム</h2>
+            <ul class="works-list">
+                @foreach ($others as $other)
+                    <li>
+                        <a class="works-card" href="{{ $other['url'] }}">
+                            <img class="works-card-image" src="{{ asset($other['cover']) }}" alt="" width="640" height="640" loading="lazy">
+                            <div class="works-card-body">
+                                <h3 class="works-card-title font-heading">{{ $other['title'] }}</h3>
+                                <p class="works-card-subtitle mb-0">{{ $other['subtitle'] }}</p>
+                            </div>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     <section class="works-section" id="album-links">
         <h2 class="works-heading font-heading">リンク</h2>
-        <ul class="works-links">
-            @foreach ($links as $link)
-                <li><a class="btn btn-outline-dark" href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer">{{ $link['label'] }}</a></li>
+        <div class="album-platforms">
+            @foreach ($album['links'] as $platform)
+                <section class="album-platform" aria-labelledby="album-platform-{{ $loop->index }}">
+                    <h3 class="album-platform-heading" id="album-platform-{{ $loop->index }}">{{ $platform['heading'] }}</h3>
+                    <dl class="album-platform-rows">
+                        @foreach ($platform['rows'] as $row)
+                            <div class="album-platform-row">
+                                <dt>{{ $row['label'] }}</dt>
+                                <dd>
+                                    <ul class="works-links">
+                                        @foreach ($row['items'] as $link)
+                                            <li><a class="btn btn-sm btn-outline-dark" href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer">{{ $link['label'] }}</a></li>
+                                        @endforeach
+                                    </ul>
+                                </dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
             @endforeach
-        </ul>
+        </div>
     </section>
 </div>
 
