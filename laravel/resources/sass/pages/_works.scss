@@ -185,6 +185,57 @@ $album-night: #1d2836;
     margin-bottom: 0.25rem;
 }
 
+// 前のアルバムからの進化（大きな数字と、見せどころの一覧）
+.album-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+}
+
+.album-fact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid $main-color;
+    background: color-mix(in srgb, #{$main-color} 8%, #fff);
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.album-fact-value {
+    font-size: 1.75rem;
+    font-weight: bold;
+    line-height: 1.1;
+    color: $works-dark;
+}
+
+.album-fact-label {
+    font-size: 0.9rem;
+    color: #444;
+}
+
+.album-highlights {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    > li {
+        padding-top: 1rem;
+        border-top: 1px solid #e5e5e5;
+
+        + li {
+            margin-top: 1rem;
+        }
+    }
+
+    p {
+        margin-bottom: 0;
+    }
+}
+
 .works-links {
     display: flex;
     flex-wrap: wrap;

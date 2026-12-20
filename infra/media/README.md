@@ -56,7 +56,7 @@ npm run synth        # cdk synth --strict（AWS の認証情報は不要）
    aws sns subscribe --topic-arn <TopicArn> --protocol email --notification-endpoint <メールアドレス> --profile <管理者のプロファイル>
    ```
 
-3. 音源をアップロードする。ブラウザに長くキャッシュさせるため、**中身を差し替えるときはファイル名かフォルダを変える**（`config/rain-and-realms.php` の `media_path`）
+3. 音源をアップロードする。ブラウザに長くキャッシュさせるため、**中身を差し替えるときはファイル名かフォルダを変える**（`config/rain-and-realms.php` の各アルバムの `media_path`）。アルバムを足すときは、下のコマンドの `kominka-rain` をそのアルバムのフォルダ（2 作目は `kominka-snow`）に替えて同じことをする
 
    ```bash
    aws s3 sync ~/Desktop/RainAndRealms/albums/01_kominka-rain/release/web/audio/ \

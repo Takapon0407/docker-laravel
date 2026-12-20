@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class WorksController extends Controller
@@ -14,15 +15,26 @@ class WorksController extends Controller
         return view('works.index', ['works' => config()->array('works.list')]);
     }
 
-    public function rainAndRealms(): View
+    /**
+     * Rain & Realms のアルバムのページ。キーなしは既定のアルバム（最初に公開した URL を変えないため）
+     */
+    public function rainAndRealms(?string $album = null): View|RedirectResponse
     {
-        $album = config()->array('rain-and-realms.album');
-        $mediaBase = config()->string('works.media_url').'/'.trim(self::stringOf($album, 'media_path'), '/');
-        $artist = self::stringOf($album, 'artist');
+        $default = config()->string('rain-and-realms.default');
+        if ($album === $default) {
+            return redirect()->route('works.rain-and-realms', status: 301);
+        }
+        $key = $album ?? $default;
+        $albums = config()->array('rain-and-realms.albums');
+        $current = $albums[$key] ?? null;
+        abort_unless(is_array($current), 404);
+
+        $mediaBase = config()->string('works.media_url').'/'.trim(self::stringOf($current, 'media_path'), '/');
+        $artist = self::stringOf($current, 'artist');
 
         $tracks = [];
         $totalSeconds = 0;
-        foreach ((array) ($album['tracks'] ?? []) as $index => $track) {
+        foreach ((array) ($current['tracks'] ?? []) as $index => $track) {
             if (! is_array($track)) {
                 continue;
             }
@@ -51,12 +63,25 @@ class WorksController extends Controller
             ];
         }
 
+        // 同じチャンネルのほかのアルバム（ページの下からたどれるようにする）
+        $others = [];
+        foreach ($albums as $otherKey => $other) {
+            if ($otherKey === $key || ! is_array($other)) {
+                continue;
+            }
+            $others[] = [
+                'url' => $otherKey === $default ? route('works.rain-and-realms') : route('works.rain-and-realms.album', ['album' => $otherKey]),
+                'title' => self::stringOf($other, 'title'),
+                'subtitle' => self::stringOf($other, 'subtitle'),
+                'cover' => self::stringOf($other, 'cover'),
+            ];
+        }
+
         return view('works.rain-and-realms', [
-            'album' => $album,
+            'album' => $current,
             'tracks' => $tracks,
             'totalMinutes' => (int) round($totalSeconds / 60),
-            'youtubeId' => config()->string('rain-and-realms.youtube_id'),
-            'links' => config()->array('rain-and-realms.links'),
+            'others' => $others,
         ]);
     }
 

@@ -19,6 +19,60 @@ class WorksPageTest extends TestCase
         $response->assertSee('<link rel="canonical" href="'.url('/works').'">', false);
         $response->assertSee('href="'.route('works.index').'"', false);
         $response->assertSee('href="'.route('works.rain-and-realms').'"', false);
+        $response->assertSee('href="'.url('/works/rain-and-realms/kominka-snow').'"', false);
+    }
+
+    /**
+     * 2 作目のアルバムも、1 作目と同じ形（全曲のプレーヤー・ダウンロード・YouTube・リンク）で載ること
+     */
+    public function test_second_album_page(): void
+    {
+        $response = $this->get('/works/rain-and-realms/kominka-snow');
+
+        $response->assertOk();
+        $response->assertSee('<title>Rain &amp; Realms：雪の古民家 | てくてくテック</title>', false);
+        $response->assertSee('<link rel="canonical" href="'.url('/works/rain-and-realms/kominka-snow').'">', false);
+        $response->assertSee('<meta property="og:image" content="'.asset('images/works/rain-and-realms/kominka-snow/cover.jpg').'">', false);
+        $response->assertSee('Snowy Night in an Old Japanese House');
+        // 曲の長さの合計（62 分 51 秒）を四捨五入する
+        $response->assertSee('18 曲・約 63 分', false);
+        $response->assertSee('data-src="/media/rain-and-realms/kominka-snow/01-first-snow-on-the-engawa.m4a"', false);
+        $response->assertSee('data-src="/media/rain-and-realms/kominka-snow/18-toward-dawn.m4a"', false);
+        $response->assertSee('href="/media/rain-and-realms/kominka-snow/14-pencil-resting-eyes-closed.wav" download="Rain &amp; Realms - 14 Pencil Resting, Eyes Closed.wav"', false);
+        $this->assertSame(18 * 2, substr_count((string) $response->getContent(), 'class="album-download"'));
+        $response->assertSee('data-youtube-id="Y86WYj-Kcbs"', false);
+        $response->assertSee('images/works/rain-and-realms/kominka-snow/youtube-1h.jpg', false);
+        $response->assertSee('https://distrokid.com/hyperfollow/rainandrealms/snowy-night-in-an-old-japanese-house', false);
+        // 1 作目からの進化（作った日数と、新しく作った見せどころ）を目立つ欄に出す
+        $response->assertSee('id="album-highlights-heading"', false);
+        $response->assertSee('ほぼ 2 日で作り上げました');
+        $response->assertSee('降る雪のレイヤーを自作');
+        $response->assertSee('3 本のクリップをつないだ「お茶を淹れに行く」');
+        // 「&」を含む説明文が二重にエスケープされない
+        $response->assertSee('BGM。Rain &amp; Realms の 2 作目で、', false);
+        $response->assertDontSee('&amp;amp;', false);
+        $this->get('/works/rain-and-realms')->assertSee('BGM「Rain &amp; Realms」', false)->assertDontSee('&amp;amp;', false);
+        // 1 作目の文章が混ざらない
+        $response->assertDontSee('ケルト音楽の作業用 BGM のチャンネルです');
+        $response->assertDontSee('作曲');
+    }
+
+    /**
+     * アルバムのページから、同じチャンネルのほかのアルバムへたどれること
+     */
+    public function test_albums_link_to_each_other(): void
+    {
+        $this->get('/works/rain-and-realms')->assertSee('href="'.url('/works/rain-and-realms/kominka-snow').'"', false);
+        $this->get('/works/rain-and-realms/kominka-snow')->assertSee('href="'.url('/works/rain-and-realms').'"', false);
+    }
+
+    /**
+     * 既定のアルバムはキーを付けた URL でも開けるが、同じ内容なのでキーなしへ 301。ないアルバムは 404
+     */
+    public function test_default_album_key_redirects_and_unknown_album_is_not_found(): void
+    {
+        $this->get('/works/rain-and-realms/kominka-rain')->assertRedirect('/works/rain-and-realms')->assertStatus(301);
+        $this->get('/works/rain-and-realms/no-such-album')->assertNotFound();
     }
 
     /**
@@ -42,6 +96,8 @@ class WorksPageTest extends TestCase
         // 再生できなかったときに、ほかで聴ける場所を案内する
         $response->assertSee('id="album-unavailable"', false);
         $response->assertSee('id="album-links"', false);
+        // 前のアルバムがない 1 作目には「進化」の欄を出さない
+        $response->assertDontSee('id="album-highlights-heading"', false);
     }
 
     /**
@@ -120,13 +176,19 @@ class WorksPageTest extends TestCase
      */
     public function test_all_track_durations_are_readable(): void
     {
-        $tracks = config()->array('rain-and-realms.album.tracks');
-        $this->assertNotEmpty($tracks);
-        foreach ($tracks as $track) {
-            $this->assertIsArray($track);
-            $duration = $track['duration'] ?? null;
-            $this->assertIsString($duration);
-            $this->assertNotNull(WorksController::secondsOf($duration), "曲の長さ「{$duration}」が読めない");
+        $albums = config()->array('rain-and-realms.albums');
+        $this->assertNotEmpty($albums);
+        foreach ($albums as $key => $album) {
+            $this->assertIsArray($album);
+            $tracks = $album['tracks'] ?? null;
+            $this->assertIsArray($tracks);
+            $this->assertNotEmpty($tracks);
+            foreach ($tracks as $track) {
+                $this->assertIsArray($track);
+                $duration = $track['duration'] ?? null;
+                $this->assertIsString($duration);
+                $this->assertNotNull(WorksController::secondsOf($duration), "{$key} の曲の長さ「{$duration}」が読めない");
+            }
         }
     }
 }
