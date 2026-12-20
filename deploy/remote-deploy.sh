@@ -20,6 +20,8 @@ KEEP_IMAGES=3
 # ビルドを始める前に、Docker の置き場所にこれだけ空いていなければ先に片付ける（GB）
 # ベースイメージ（php / nginx）が新しくなると、展開に 1〜2GB 使う。ディスクは 16GB
 MIN_FREE_GB=4
+# ビルドに失敗したとき、ログに出すビルドの出力の末尾（文字数）。SSM が返せる出力は約 24,000 文字で、超えた分は後ろから切れる
+BUILD_LOG_TAIL_BYTES=8000
 
 if [[ ! "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
     echo "Invalid commit SHA: $RELEASE_SHA" >&2
@@ -46,7 +48,18 @@ fi
 # compose ファイルは絶対パスで指定する（SSM はコマンドを /usr/bin などで実行するため、相対パスだと見つからない）
 # ローカル開発用の docker-compose.override.yml は読み込まない
 # ベースイメージ（php / nginx）は毎回最新のパッチ版を取得する
-docker compose -f "$RELEASE_DIR/docker-compose.yml" build --pull
+# ビルドの出力（mbstring のコンパイルなど）は長く、SSM が返せる出力の上限（約 24,000 文字）を超えると
+# 後ろの行（PHP のバージョン・空き容量・残したイメージ）が切れるため、ファイルに書き出して失敗したときだけ最後を出す
+BUILD_LOG="$(mktemp)"
+if ! docker compose -f "$RELEASE_DIR/docker-compose.yml" build --pull > "$BUILD_LOG" 2>&1; then
+    echo "Build failed. Last ${BUILD_LOG_TAIL_BYTES} bytes of the build output:" >&2
+    tail -c "$BUILD_LOG_TAIL_BYTES" "$BUILD_LOG" >&2
+    echo >&2
+    rm -f "$BUILD_LOG"
+    exit 1
+fi
+rm -f "$BUILD_LOG"
+echo "Built images for $RELEASE_SHA"
 
 # 2. 実行時に使うファイル（compose の設定・デプロイ用スクリプト）を配置する
 mkdir -p "$BASE/laravel/storage"
