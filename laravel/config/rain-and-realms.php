@@ -56,7 +56,7 @@ return [
                     ]],
                     ['label' => 'ショート', 'items' => [
                         ['label' => '予定のない雨の日', 'url' => 'https://youtube.com/shorts/HRkQMuliteo'],
-                        ['label' => 'ショートの一覧', 'url' => 'https://www.youtube.com/@RainRealmsBGM/shorts'],
+                        ['label' => '再生リスト（16 本）', 'url' => 'https://www.youtube.com/playlist?list=PLTGv1DBaSc0E'],
                     ]],
                     ['label' => 'チャンネル', 'items' => [
                         ['label' => 'Rain & Realms', 'url' => 'https://www.youtube.com/@RainRealmsBGM'],
@@ -139,11 +139,15 @@ return [
             ],
             // 3 時間版（https://youtu.be/POL1lad2CSc）は 2026-12-24 21:00 公開なので、公開されたら videos に足す
             'videos' => [],
-            // ストアに反映されたら（DistroKid の申請は 2026-12-20）、Spotify・Apple Music・Amazon Music のアルバムの URL に替える。ショートも公開されたら足す
+            // ストアに反映されたら（DistroKid の申請は 2026-12-20）、Spotify・Apple Music・Amazon Music のアルバムの URL に替える
             'links' => [
                 ['heading' => 'YouTube', 'rows' => [
                     ['label' => '本編', 'items' => [
                         ['label' => '1 時間版', 'url' => 'https://youtu.be/Y86WYj-Kcbs'],
+                    ]],
+                    // 予約投稿の 12 本（2026-12-21〜2027-01-16）が公開されるたびに、この再生リストに出る
+                    ['label' => 'ショート', 'items' => [
+                        ['label' => '再生リスト', 'url' => 'https://www.youtube.com/playlist?list=PLOMwi00nSz8U'],
                     ]],
                     ['label' => 'チャンネル', 'items' => [
                         ['label' => 'Rain & Realms', 'url' => 'https://www.youtube.com/@RainRealmsBGM'],

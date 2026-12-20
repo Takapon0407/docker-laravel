@@ -43,6 +43,7 @@ class WorksPageTest extends TestCase
         $response->assertSee('data-youtube-id="Y86WYj-Kcbs"', false);
         $response->assertSee('images/works/rain-and-realms/kominka-snow/youtube-1h.jpg', false);
         $response->assertSee('https://distrokid.com/hyperfollow/rainandrealms/snowy-night-in-an-old-japanese-house', false);
+        $response->assertSee('href="https://www.youtube.com/playlist?list=PLOMwi00nSz8U"', false);
         // 1 作目からの進化（作った日数と、新しく作った見せどころ）を目立つ欄に出す
         $response->assertSee('id="album-highlights-heading"', false);
         $response->assertSee('ほぼ 2 日で作り上げました');
@@ -102,7 +103,9 @@ class WorksPageTest extends TestCase
         }
         $response->assertSee('href="https://open.spotify.com/album/6QFCTyCxNL4AasMGvOm7Jw"', false);
         $response->assertSee('href="https://music.amazon.co.jp/albums/B0HQZN8GDV"', false);
-        $response->assertSee('href="https://www.youtube.com/@RainRealmsBGM/shorts"', false);
+        // ショートはアルバムごとの再生リスト（チャンネルのショートの一覧だと 2 作目も混ざる）
+        $response->assertSee('href="https://www.youtube.com/playlist?list=PLTGv1DBaSc0E"', false);
+        $response->assertDontSee('@RainRealmsBGM/shorts', false);
         $response->assertSee('自分で録った本物の雨の音');
         // 前のアルバムがない 1 作目には「進化」の欄を出さない
         $response->assertDontSee('id="album-highlights-heading"', false);
