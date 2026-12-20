@@ -58,7 +58,7 @@ cd laravel && npm test   # TS の計算ロジック（resources/ts/lib/*.test.ts
 - `infra/board` は `.github/workflows/board.yml` が別にデプロイする（PR で diff、`develop` → dev、`main` → Environment `production` の承認 → prod）
 - `infra/media` は CI（`.github/workflows/media.yml`）でテスト・synth だけを行い、デプロイは管理者が手で `cdk deploy MediaStack` する
 - `main` への push で `.github/workflows/deploy.yml` が動く：`test` と `lint`（PHPStan / Pint）が通ったら、ビルド（npm / composer `--no-dev`）→ tarball を S3 へ → SSM Run Command で `deploy/remote-deploy.sh` を実行
-- `remote-deploy.sh`：コードを含むイメージ `tektektech-app` / `tektektech-nginx` を **コミットの SHA をタグにして**作り、`deploy/switch-release.sh` でコンテナごと入れ替える。トップページが 200 を返さなければ**直前のリリース（`.current-release`）に自動で戻す**。イメージは直近 3 世代を残す
+- `remote-deploy.sh`：コードを含むイメージ `tektektech-app` / `tektektech-nginx` を **コミットの SHA をタグにして**作り、`deploy/switch-release.sh` でコンテナごと入れ替える。トップページが 200 を返さなければ**直前のリリース（`.current-release`）に自動で戻す**。イメージは直近 3 世代を残す。ビルドのキャッシュは毎回消し、ビルド前に空きが 4GB 未満ならそこでも片付ける（EC2 のディスクは 16GB。キャッシュがたまって `no space left on device` で失敗したことがある）
 - 手動で戻すときは Actions の `Rollback` を実行する。**sha を空欄にすると 1 つ前に動いていたリリース（`.previous-release`）に戻る**（もう一度空欄で実行すると元に戻る）。特定のリリースに戻すときは SHA（40 桁）を渡す。戻せる SHA はデプロイのログ末尾の `Images kept for rollback` に出る
 - `.env` の中身は Parameter Store の `/tektektech/prod/env`（SecureString）にあり、デプロイ時に EC2 が IAM ロールで取得して `laravel/.env` に書き出す。**`.env` の中身は読まない・出力しない**
 - EC2 の `/home/ec2-user/tektektech` に置くのは `docker-compose.yml`・`deploy/`・`laravel/storage`・`laravel/.env`・`.current-release`／`.previous-release` だけ（以前の方式の残骸はデプロイ時に削除する）
