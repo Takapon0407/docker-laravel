@@ -17,6 +17,9 @@ AWS_REGION=ap-northeast-1
 # 本番の .env の中身（SecureString。EC2 の IAM ロールで読み取る）
 ENV_PARAM=/tektektech/prod/env
 KEEP_IMAGES=3
+# ビルドを始める前に、Docker の置き場所にこれだけ空いていなければ先に片付ける（GB）
+# ベースイメージ（php / nginx）が新しくなると、展開に 1〜2GB 使う。ディスクは 16GB
+MIN_FREE_GB=4
 
 if [[ ! "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
     echo "Invalid commit SHA: $RELEASE_SHA" >&2
@@ -25,6 +28,19 @@ fi
 export IMAGE_TAG="$RELEASE_SHA"
 # イメージ・コンテナの名前空間（compose のプロジェクト名）を、ビルド時と起動時で揃える
 export COMPOSE_PROJECT_NAME=tektektech
+
+# 0. 空きが少なければ、ビルドのキャッシュと名前のないイメージを先に消す
+# デプロイが途中で失敗すると 6. の片付けまで進まず、途中まで作ったものが残るため、ここでも見る
+# （2026-12：キャッシュが 4.4GB たまり、ベースイメージの展開中に no space left on device で失敗した）
+DOCKER_ROOT="$(docker info --format '{{.DockerRootDir}}')"
+free_gb() { df -P -k "$DOCKER_ROOT" | awk 'NR == 2 { print int($4 / 1024 / 1024) }'; }
+echo "Free space before build: $(free_gb)GB ($DOCKER_ROOT)"
+if (( $(free_gb) < MIN_FREE_GB )); then
+    echo "Less than ${MIN_FREE_GB}GB free. Pruning build cache and dangling images"
+    docker builder prune -af
+    docker image prune -f
+    echo "Free space after pruning: $(free_gb)GB"
+fi
 
 # 1. イメージを作る（実行中のコンテナには影響しない）
 # compose ファイルは絶対パスで指定する（SSM はコマンドを /usr/bin などで実行するため、相対パスだと見つからない）
@@ -99,5 +115,9 @@ for repo in tektektech-app tektektech-nginx; do
     done
 done
 docker image prune -f
+# ビルドのキャッシュは毎回すべて消す（デプロイの間隔が空き、次のビルドではベースイメージも新しくなることが多いので、残しても使われにくい）
+# 入れ替えは済んでいるので、片付けに失敗してもデプロイは失敗にしない
+docker builder prune -af || echo "Failed to prune build cache" >&2
+echo "Free space after deploy: $(free_gb)GB"
 echo "Images kept for rollback:"
 docker image ls tektektech-app --format '  {{.Tag}}  ({{.CreatedSince}})'
