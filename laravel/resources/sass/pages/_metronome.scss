@@ -1,0 +1,126 @@
+// メトロノーム。カードなどの共通の見た目は _devtools.scss
+.metronome-container {
+    max-width: 640px;
+}
+
+// 拍ごとの光。小節の頭だけ色を変える
+.metronome-lights {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.metronome-light {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: #e3e3e3;
+
+    &.is-on {
+        background: $main-color;
+        box-shadow: 0 0 0 6px color-mix(in srgb, #{$main-color} 25%, transparent);
+    }
+
+    &.is-downbeat.is-on {
+        background: #f08a24;
+        box-shadow: 0 0 0 6px color-mix(in srgb, #f08a24 25%, transparent);
+    }
+}
+
+.metronome-bpm {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.metronome-step {
+    min-width: 3.25rem;
+    font-weight: bold;
+}
+
+.metronome-bpm-value {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+}
+
+.metronome-bpm-input {
+    width: 6.5rem;
+    font-size: 2.5rem;
+    font-weight: bold;
+    text-align: center;
+    padding: 0.1rem 0.25rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.metronome-bpm-unit {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.metronome-slider {
+    margin: 1rem 0;
+}
+
+.metronome-play-row {
+    text-align: center;
+    margin-bottom: 1.25rem;
+}
+
+.metronome-play {
+    min-width: 10rem;
+}
+
+.metronome-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.metronome-mute {
+    grid-column: 1 / -1;
+}
+
+.metronome-tap-row {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.metronome-tap {
+    width: 7rem;
+    height: 7rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    touch-action: manipulation;
+
+    &.is-tapped {
+        animation: metronome-tap 0.15s ease-out;
+    }
+}
+
+@keyframes metronome-tap {
+    from {
+        background-color: color-mix(in srgb, #{$main-color} 35%, #fff);
+    }
+}
+
+.metronome-tap-bpm {
+    font-size: 2rem;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 575.98px) {
+    .metronome-light {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .metronome-options {
+        grid-template-columns: 1fr;
+    }
+}

@@ -22,6 +22,7 @@ export const PAGES: readonly SitePage[] = [
     withFooter("/tools/countdown"),
     withFooter("/tools/pixel-art"),
     withFooter("/tools/chord-player"),
+    withFooter("/tools/metronome"),
     withFooter("/tools/json"),
     withFooter("/tools/datetime"),
     withFooter("/tools/regex"),
