@@ -5,7 +5,7 @@
 ## 概要
 
 - ポートフォリオサイト（https://tektektech-portfolio.com/）。Laravel 13 / PHP 8.6、フロントは Blade ＋ TypeScript ＋ Sass（Vite でビルド）
-- **閲覧専用のサイト**：DB・ログイン・フォームはない。ページは `/`（プロフィール）・`/works`（作品の一覧）・`/works/rain-and-realms`（AI で作る作業用 BGM のアルバム。全曲を再生できる。2 作目以降は `/works/rain-and-realms/{アルバムのキー}`）・`/hobbies`・`/games/{tetris,puyo}`・`/tools`（便利ツールの一覧）・`/tools/warikan`・`/tools/board`（匿名質問ボード）・`/tools/lifespan`（寿命の計算）・`/tools/countdown`（今年の残り・祝日・マイ記念日まで）・`/tools/pixel-art`（画像をドット絵にする）・`/tools/chord-player`（雨音コードプレイヤー：コード進行を組み立てて、エレピで鳴らす）・`/tools/char-count`（文字数カウント）・`/tools/qr`（QR コード作成）・`/tools/{json,datetime,regex,diff}`（開発向け）・`/privacy`（プライバシーポリシー・免責事項。全ページのフッターからリンク）だけ
+- **閲覧専用のサイト**：DB・ログイン・フォームはない。ページは `/`（プロフィール）・`/works`（作品の一覧）・`/works/rain-and-realms`（AI で作る作業用 BGM のアルバム。全曲を再生できる。2 作目以降は `/works/rain-and-realms/{アルバムのキー}`）・`/hobbies`・`/games/{tetris,puyo}`・`/tools`（便利ツールの一覧）・`/tools/warikan`・`/tools/board`（匿名質問ボード）・`/tools/lifespan`（寿命の計算）・`/tools/countdown`（今年の残り・祝日・マイ記念日まで）・`/tools/pixel-art`（画像をドット絵にする）・`/tools/chord-player`（雨音コードプレイヤー：コード進行を組み立てて、エレピで鳴らす）・`/tools/metronome`（メトロノーム：BPM・拍子・タップテンポ・光だけの表示）・`/tools/char-count`（文字数カウント）・`/tools/qr`（QR コード作成）・`/tools/{json,datetime,regex,diff}`（開発向け）・`/privacy`（プライバシーポリシー・免責事項。全ページのフッターからリンク）だけ
 - 匿名質問ボードだけはサーバー側の処理があるが、Laravel とは別の **`infra/board`（CDK：API Gateway の WebSocket ＋ Lambda ＋ DynamoDB）**。Laravel はページを返すだけで、ブラウザが WebSocket で直接やり取りする。詳細は `infra/board/README.md`
 - `/hobbies` の写真は S3 から取得する。S3 への PUT 時に Lambda が幅・高さをメタデータとして付け、`HobbiesController` が `headObject` で読んで縦横を判定する
 
@@ -76,6 +76,7 @@ cd laravel && npm test   # TS の計算ロジック（resources/ts/lib/*.test.ts
 - カウントダウンの祝日は `lib/holidays.ts` で祝日法の今の決まり（2022〜2099 年）から計算する。祝日法が変わったら直す。春分・秋分は近似式なので、官報の発表と違ったら直す。マイ記念日は localStorage（`countdown:v1`）。今の季節は気象庁の決まり（春 3〜5 月・夏 6〜8 月・秋 9〜11 月・冬 12〜2 月）
 - ドット絵メーカーは、縮小（画素の平均）と減色（メディアンカット）を `lib/pixel-art.ts` で行う。画像はブラウザの中だけで扱い、どこにも保存しない。表示は CSP の `img-src` に `blob:` を足さずに済むよう `<canvas>` に描く
 - 雨音コードプレイヤーは、コードの読み取り・ボイシング・8 分ごとに鳴らすもの（`planStep`）・定番の進行（`PRESET_GROUPS`）を `lib/chord-player.ts`、次のコードの候補を `lib/chord-suggest.ts`（よく行く先の表 `TRANSITIONS` と、考えられるキーを絞っていく仕組み）、音の合成（Web Audio API。音のファイルは使わない）を `lib/chord-audio.ts` で行う。鳴らすのは 25ms ごとのタイマーで少し先まで予約する方式（タブが裏にあるときは長めに予約）。入力と設定は localStorage（`chord-player:v1`。組み立て中の状態は残さない）
+- メトロノームは、BPM の範囲（30〜300・0.1 刻み。生成した曲は整数のテンポとは限らないため）・タップテンポ（直近 12 回・2 秒あくと測り直す）・設定とのずれを `lib/metronome.ts`、音（Web Audio API の短いサイン波。小節の頭は高く）と予約を `tools/metronome.ts` で行う。予約は雨音コードプレイヤーと同じ方式（曲を別のタブで流しながら使うため、裏にあるときは長めに予約する）。光は AudioContext の時刻で合わせる。設定は保存しない
 - 文字数カウントは `lib/char-count.ts`。文字は見た目の 1 文字（`Intl.Segmenter` の書記素）で数える。X の数え方は twitter-text の v3 の設定（範囲の文字は 1・ほかは 2・URL は 23・上限 280）で、X が変えたら直す。原稿用紙は改行ごとに 20 マスで折り返す目安
 - QR コードは `lib/qr.ts`（`uqr`。匿名質問ボードの共有用 URL と共通）。保存は PNG（1 マスを整数のピクセルで `<canvas>` に描く）と SVG。Wi-Fi は `WIFI:T:;S:;P:;H:;;` の書き方（ZXing の決まり。`\ ; , " :` は `\` でエスケープ）
 - テキスト差分は `lib/text-diff.ts`。行の差分を Myers のアルゴリズムで出し、対になった行は文字単位でもう一度比べる。違い（D）が `MAX_EDIT_DISTANCE` を超えたら探すのをやめ、まとめて入れ替えにする（メモリが D の 2 乗で増えるため）

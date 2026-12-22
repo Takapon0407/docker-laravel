@@ -115,6 +115,18 @@ class PageMetaTest extends TestCase
         $chordPlayer->assertSee('id="chord-start-root"', false);
         $chordPlayer->assertSee('id="chord-suggestions"', false);
 
+        // メトロノーム：一般向け・端末内で完結。音を送らず設定も残さないことをページに書く
+        $this->assertToolCard($tools, 'data-purpose="general" data-storage="local"', route('tools.metronome'));
+        $metronome = $this->get(route('tools.metronome'));
+        $metronome->assertOk();
+        $metronome->assertSee('<title>メトロノーム | てくてくテック</title>', false);
+        $metronome->assertSee('<link rel="canonical" href="'.route('tools.metronome').'">', false);
+        $metronome->assertSee('音はサーバーに送らず、お使いのブラウザの中で作って鳴らします。', false);
+        // BPM の入力・光だけにする切り替え・タップテンポがある
+        $metronome->assertSee('id="metronome-bpm"', false);
+        $metronome->assertSee('id="metronome-mute"', false);
+        $metronome->assertSee('id="metronome-tap"', false);
+
         // 文字数カウント・QR コード作成：一般向け・端末内で完結。入力を送らないことをページに書く
         foreach ([
             'tools.char-count' => ['文字数カウント', '文章はサーバーに送らず、お使いのブラウザの中だけで数えます。', 'id="count-post-x"'],
