@@ -38,6 +38,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('/countdown', 'tools.countdown')->name('countdown');
     Route::view('/pixel-art', 'tools.pixel-art')->name('pixel-art');
     Route::view('/chord-player', 'tools.chord-player')->name('chord-player');
+    Route::view('/metronome', 'tools.metronome')->name('metronome');
     Route::view('/char-count', 'tools.char-count')->name('char-count');
     Route::view('/qr', 'tools.qr')->name('qr');
     Route::view('/diff', 'tools.diff')->name('diff');
