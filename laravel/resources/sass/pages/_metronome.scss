@@ -35,6 +35,12 @@
     gap: 0.75rem;
 }
 
+.metronome-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
 .metronome-step {
     min-width: 3.25rem;
     font-weight: bold;
@@ -47,12 +53,20 @@
 }
 
 .metronome-bpm-input {
-    width: 6.5rem;
+    width: 8.5rem;
     font-size: 2.5rem;
     font-weight: bold;
     text-align: center;
     padding: 0.1rem 0.25rem;
     font-variant-numeric: tabular-nums;
+    // 上下の矢印は −1・+1 などのボタンと重なり、数字の幅を狭めるので出さない
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+    }
 }
 
 .metronome-bpm-unit {
@@ -122,5 +136,19 @@
 
     .metronome-options {
         grid-template-columns: 1fr;
+    }
+
+    // 幅 320px でも 1 行に収まるよう、数字と間を小さくする
+    .metronome-bpm {
+        gap: 0.4rem;
+    }
+
+    .metronome-bpm-input {
+        width: 6.75rem;
+        font-size: 1.9rem;
+    }
+
+    .metronome-step {
+        min-width: 2.75rem;
     }
 }

@@ -4,6 +4,7 @@ import {
     clampBpm,
     DEFAULT_BPM,
     describeDifference,
+    formatBpm,
     isDownbeat,
     parseBeatsPerBar,
     tapBpm,
@@ -50,6 +51,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let context: AudioContext | null = null;
     let volume: GainNode | null = null;
     let playing = false;
+    // 鳴らすたびに増やす。準備を待つ間に「止める → 鳴らす」と押されたとき、前の再生を始めないようにする
+    let generation = 0;
     let timer = 0;
     let suspendTimer = 0;
     let nextTime = 0;
@@ -75,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         bpm = next;
-        bpmInput.value = String(bpm);
+        bpmInput.value = formatBpm(bpm);
         slider.value = String(bpm);
         renderTap();
     }
@@ -168,11 +171,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function start(): Promise<void> {
-        // 準備を待つ間にもう一度押されても、二重に鳴らさない（止めるほうに働く）
+        // 準備を待つ間にもう一度押されても、二重に鳴らさない（止めるほうに働き、そのあと押されたら新しい再生だけを始める）
         playing = true;
+        const id = ++generation;
         updatePlayButton();
         const audio = await ready();
-        if (!playing) {
+        if (!playing || id !== generation) {
             return;
         }
         beatIndex = 0;
@@ -263,7 +267,9 @@ document.addEventListener("DOMContentLoaded", () => {
             toggle();
         } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
             event.preventDefault();
-            setBpm(bpm + (event.key === "ArrowUp" ? 1 : -1));
+            // Shift を押しながらだと 0.1 ずつ
+            const step = event.shiftKey ? 0.1 : 1;
+            setBpm(bpm + (event.key === "ArrowUp" ? step : -step));
         }
     });
 

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
     addTap,
     clampBpm,
+    formatBpm,
     DEFAULT_BEATS_PER_BAR,
     describeDifference,
     isDownbeat,
@@ -14,13 +15,20 @@ import {
     tapBpm,
 } from "./metronome.ts";
 
-test("BPM：整数に丸めて範囲に収め、数でなければ null", () => {
+test("BPM：0.1 刻みに丸めて範囲に収め、数でなければ null", () => {
     assert.equal(clampBpm(110), 110);
-    assert.equal(clampBpm(104.4), 104);
-    assert.equal(clampBpm(115.5), 116);
+    assert.equal(clampBpm(104.4), 104.4);
+    assert.equal(clampBpm(115.46), 115.5);
+    // 0.1 を足していっても、浮動小数の誤差を残さない
+    assert.equal(clampBpm(110 + 0.1 + 0.1 + 0.1), 110.3);
     assert.equal(clampBpm(5), MIN_BPM);
     assert.equal(clampBpm(999), MAX_BPM);
     assert.equal(clampBpm(Number.NaN), null);
+});
+
+test("BPM の表示：整数はそのまま、小数は 1 けた", () => {
+    assert.equal(formatBpm(110), "110");
+    assert.equal(formatBpm(110.4), "110.4");
 });
 
 test("拍子：選べるものだけ受け付け、ほかは 4 拍子", () => {

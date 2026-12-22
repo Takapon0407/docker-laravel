@@ -18,15 +18,21 @@
         <div class="metronome-lights" id="metronome-lights" aria-hidden="true"></div>
 
         <div class="metronome-bpm">
-            <button type="button" class="btn btn-outline-secondary metronome-step" data-bpm-step="-1" aria-label="BPM を 1 下げる">−1</button>
+            <div class="metronome-steps">
+                <button type="button" class="btn btn-outline-secondary metronome-step" data-bpm-step="-1" aria-label="BPM を 1 下げる">−1</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm metronome-step" data-bpm-step="-0.1" aria-label="BPM を 0.1 下げる">−0.1</button>
+            </div>
             <div class="metronome-bpm-value">
                 <label class="visually-hidden" for="metronome-bpm">BPM</label>
-                <input type="number" class="form-control metronome-bpm-input" id="metronome-bpm" min="30" max="300" step="1" value="110" inputmode="numeric">
+                <input type="number" class="form-control metronome-bpm-input" id="metronome-bpm" min="30" max="300" step="0.1" value="110" inputmode="decimal">
                 <span class="metronome-bpm-unit">BPM</span>
             </div>
-            <button type="button" class="btn btn-outline-secondary metronome-step" data-bpm-step="1" aria-label="BPM を 1 上げる">+1</button>
+            <div class="metronome-steps">
+                <button type="button" class="btn btn-outline-secondary metronome-step" data-bpm-step="1" aria-label="BPM を 1 上げる">+1</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm metronome-step" data-bpm-step="0.1" aria-label="BPM を 0.1 上げる">+0.1</button>
+            </div>
         </div>
-        <input type="range" class="form-range metronome-slider" id="metronome-slider" min="30" max="300" step="1" value="110" aria-label="BPM（スライダー）">
+        <input type="range" class="form-range metronome-slider" id="metronome-slider" min="30" max="300" step="0.1" value="110" aria-label="BPM（スライダー）">
 
         <div class="metronome-play-row">
             <button type="button" class="btn btn-success btn-lg metronome-play" id="metronome-play" aria-pressed="false">▶ 鳴らす</button>
@@ -52,7 +58,7 @@
         </div>
 
         <p class="devtool-help mb-0">
-            スペースキーで鳴らす・止める、↑ ↓ キーで BPM を 1 ずつ変えられます（入力欄を選んでいないとき）。<br>
+            スペースキーで鳴らす・止める、↑ ↓ キーで BPM を 1 ずつ、Shift を押しながらだと 0.1 ずつ変えられます（入力欄を選んでいないとき）。<br>
             音はサーバーに送らず、お使いのブラウザの中で作って鳴らします。設定も保存しないため、ページを閉じると元に戻ります。
         </p>
     </section>
@@ -60,6 +66,7 @@
     <section class="devtool-card" aria-labelledby="metronome-tap-heading">
         <h2 class="devtool-heading" id="metronome-tap-heading">タップで BPM を測る</h2>
         <p>曲の拍に合わせて、ボタンを押すか T キーを押し続けてください。押した間隔から BPM を出し、上の設定とのずれも表示します。2 秒あくと測り直します。</p>
+        <p class="devtool-help">曲の BPM は整数とは限りません。設定とわずかに違うだけでも、少しずつ一方向にずれて聞こえます（0.5 BPM 違うと、7 秒ほどで気づけるくらいずれます）。そのときは測った BPM を設定にして、ずれたり戻ったりするか（テンポが揺れているか）を聴いてみてください。</p>
         <div class="metronome-tap-row">
             <button type="button" class="btn btn-outline-success btn-lg metronome-tap" id="metronome-tap">タップ</button>
             <div class="metronome-tap-result" aria-live="polite">

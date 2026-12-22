@@ -12,18 +12,22 @@ export const TAP_RESET_MS = 2000;
 // タップテンポ：平均に使う、直近のタップの数（最初のほうのぶれを引きずらないよう、古いものは捨てる）
 export const TAP_WINDOW = 12;
 
-// 入力された BPM を整数にして、範囲に収める（数でなければ null）
+// 入力された BPM を 0.1 刻みに丸めて、範囲に収める（数でなければ null）
+// 0.1 刻みにするのは、生成した曲などが 110.4 のような整数でないテンポのことがあるため（整数のメトロノームだと、揺れていなくても少しずつずれて聞こえる）
 export function clampBpm(value: number): number | null {
     if (!Number.isFinite(value)) {
         return null;
     }
-    return Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(value)));
+    return Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(value * 10) / 10));
 }
 
 export function parseBeatsPerBar(value: string): BeatsPerBar {
     const beats = Number(value);
     return (BEATS_PER_BAR_CHOICES as readonly number[]).includes(beats) ? (beats as BeatsPerBar) : DEFAULT_BEATS_PER_BAR;
 }
+
+// 表示用：整数ならそのまま、小数なら 1 けた（110 / 110.4）
+export const formatBpm = (bpm: number): string => (Number.isInteger(bpm) ? String(bpm) : bpm.toFixed(1));
 
 // 1 拍の長さ（秒）
 export const beatSeconds = (bpm: number): number => 60 / bpm;
