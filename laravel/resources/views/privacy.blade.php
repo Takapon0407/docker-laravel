@@ -86,8 +86,41 @@
         </p>
     </section>
 
+    {{-- 運営者が自分の YouTube チャンネルを分析するためのアプリ（Google Cloud の OAuth アプリ）。同意画面のホームページ・プライバシーポリシーにこのサイトの URL を使うため、ここに書く --}}
     <section class="policy-section">
-        <h2 class="policy-heading">4. 第三者への提供</h2>
+        <h2 class="policy-heading">4. YouTube 分析ツール（Google API の利用）</h2>
+        <p>
+            運営者は、自分が運営する YouTube チャンネルを分析するためのツール「R&amp;R Analytics」（Google の同意画面に出る名前。以下「分析ツール」）を使っています。
+            分析ツールは、このサイトを閲覧する方のデータは扱いません。
+        </p>
+        <h3 class="policy-subheading">取得するデータ</h3>
+        <p>
+            運営者の Google アカウント（ブランドアカウント「Rain &amp; Realms」）で許可したうえで、YouTube のデータを<strong>読み取り専用</strong>で取得します。
+            使う権限（スコープ）は <code>youtube.readonly</code> と <code>yt-analytics.readonly</code> だけで、動画の投稿・編集・削除はできません。
+            取得するのは、チャンネルと動画の一覧、再生回数、視聴時間、チャンネル登録者の増減などの統計です。
+        </p>
+        <h3 class="policy-subheading">使い方と保存先</h3>
+        <p>
+            取得したデータは、運営者自身のチャンネルの分析にだけ使います。第三者に提供したり、販売したり、広告に使ったりすることはありません。
+            分析した結果は、レポートとして運営者だけが見られる非公開の保存先（GitHub の非公開のリポジトリと、Slack）に保存します。
+            YouTube から取得した数字は、このレポートの形でだけ保存し、運営者が不要になった時点で削除します。
+        </p>
+        <p>
+            Google から受け取る認証の情報（OAuth のリフレッシュトークン）は、分析を実行するクラウドの実行環境にシークレットとして保存し、このサイトのサーバーには置きません。
+        </p>
+        <h3 class="policy-subheading">連携の解除</h3>
+        <p>
+            Google アカウントの<a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">サードパーティ製のアプリとサービス</a>から、分析ツールへのアクセス権をいつでも削除できます。削除すると、保存しているリフレッシュトークンも使えなくなり、新しくデータを取得できなくなります。
+        </p>
+        <h3 class="policy-subheading">Google のポリシー</h3>
+        <p class="mb-0">
+            分析ツールが Google API から受け取った情報の使用と、ほかのアプリへの転送は、<a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" lang="en">Google API Services User Data Policy</a>（Limited Use の要件を含む）に従います。
+            YouTube のデータは <a href="https://developers.google.com/youtube/terms/api-services-terms-of-service" target="_blank" rel="noopener noreferrer">YouTube API サービスの利用規約</a>にもとづいて取得しており、Google での扱いは <a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">Google のプライバシーポリシー</a> をご覧ください。
+        </p>
+    </section>
+
+    <section class="policy-section">
+        <h2 class="policy-heading">5. 第三者への提供</h2>
         <p class="mb-0">
             保存したデータを、法令にもとづく場合を除き、第三者に提供することはありません。
             サーバーには Amazon Web Services を使っており、データはその上で保管しています。
@@ -95,7 +128,7 @@
     </section>
 
     <section class="policy-section">
-        <h2 class="policy-heading">5. 免責事項</h2>
+        <h2 class="policy-heading">6. 免責事項</h2>
         <ul class="mb-0">
             <li>便利ツールの結果（計算・変換・整形・正規表現の判定など）は目安です。正しさを保証するものではなく、結果を使って生じた損害について運営者は責任を負いません。大切な用途では、ほかの方法でも確かめてください。</li>
             <li>寿命の計算は、公表されている平均寿命（0 歳の平均余命）をもとにしたもので、ひとりひとりの寿命を表すものではありません。</li>
@@ -107,18 +140,18 @@
     </section>
 
     <section class="policy-section">
-        <h2 class="policy-heading">6. お問い合わせ</h2>
+        <h2 class="policy-heading">7. お問い合わせ</h2>
         <p class="mb-0">
             このページの内容や、質問ボードの投稿の削除などについては、運営者の X（<a href="https://x.com/TakaponEng" target="_blank" rel="noopener noreferrer">@TakaponEng</a>）までご連絡ください。
         </p>
     </section>
 
     <section class="policy-section">
-        <h2 class="policy-heading">7. 変更</h2>
+        <h2 class="policy-heading">8. 変更</h2>
         <p class="mb-0">このページの内容は、必要に応じて変更します。変更したときは、このページでお知らせします。</p>
     </section>
 
-    <p class="policy-date">2026 年 11 月 4 日 制定<br>2026 年 12 月 22 日 改定</p>
+    <p class="policy-date">2026 年 11 月 4 日 制定<br>2027 年 1 月 1 日 改定</p>
 </div>
 
 @endsection
