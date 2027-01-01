@@ -60,6 +60,7 @@ class PageMetaTest extends TestCase
         $privacy->assertSee('<title>プライバシーポリシー・免責事項 | てくてくテック</title>', false);
         $privacy->assertSee('<link rel="canonical" href="'.url('/privacy').'">', false);
         // Google の OAuth アプリ（YouTube 分析ツール）の審査で求められる記載：読み取り専用のスコープ・Limited Use・連携の解除の方法
+        $privacy->assertSee('「R&amp;R Analytics」', false);
         $privacy->assertSee('<code>youtube.readonly</code> と <code>yt-analytics.readonly</code>', false);
         $privacy->assertSee('href="https://developers.google.com/terms/api-services-user-data-policy"', false);
         $privacy->assertSee('（Limited Use の要件を含む）に従います。', false);

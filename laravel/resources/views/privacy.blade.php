@@ -90,7 +90,7 @@
     <section class="policy-section">
         <h2 class="policy-heading">4. YouTube 分析ツール（Google API の利用）</h2>
         <p>
-            運営者は、自分が運営する YouTube チャンネルを分析するためのツール（以下「分析ツール」）を使っています。
+            運営者は、自分が運営する YouTube チャンネルを分析するためのツール「R&amp;R Analytics」（Google の同意画面に出る名前。以下「分析ツール」）を使っています。
             分析ツールは、このサイトを閲覧する方のデータは扱いません。
         </p>
         <h3 class="policy-subheading">取得するデータ</h3>
@@ -103,10 +103,14 @@
         <p>
             取得したデータは、運営者自身のチャンネルの分析にだけ使います。第三者に提供したり、販売したり、広告に使ったりすることはありません。
             分析した結果は、レポートとして運営者だけが見られる非公開の保存先（GitHub の非公開のリポジトリと、Slack）に保存します。
+            YouTube から取得した数字は、このレポートの形でだけ保存し、運営者が不要になった時点で削除します。
+        </p>
+        <p>
+            Google から受け取る認証の情報（OAuth のリフレッシュトークン）は、分析を実行するクラウドの実行環境にシークレットとして保存し、このサイトのサーバーには置きません。
         </p>
         <h3 class="policy-subheading">連携の解除</h3>
         <p>
-            Google アカウントの<a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">サードパーティ製のアプリとサービス</a>から、分析ツールへのアクセス権をいつでも削除できます。削除したあとは、新しくデータを取得できなくなります。
+            Google アカウントの<a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">サードパーティ製のアプリとサービス</a>から、分析ツールへのアクセス権をいつでも削除できます。削除すると、保存しているリフレッシュトークンも使えなくなり、新しくデータを取得できなくなります。
         </p>
         <h3 class="policy-subheading">Google のポリシー</h3>
         <p class="mb-0">
